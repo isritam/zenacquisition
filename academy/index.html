@@ -106,7 +106,8 @@
   />
 
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
 
@@ -893,7 +894,7 @@
       width: 100%;
       height: 100%;
 
-      object-fit: cover;
+      object-fit: contain;
     }
 
     /* ---------------------------------------------------------
@@ -2012,7 +2013,7 @@
 
       <div
         class="t-video-item"
-        onclick="playVideo(this)"
+        onclick="playVideo(this, event)"
       >
         <video preload="metadata" playsinline>
           <source src="t7.mp4" type="video/mp4" />
@@ -2025,7 +2026,7 @@
 
       <div
         class="t-video-item"
-        onclick="playVideo(this)"
+        onclick="playVideo(this, event)"
       >
         <video preload="metadata" playsinline>
           <source src="t8.mp4" type="video/mp4" />
@@ -2038,7 +2039,7 @@
 
       <div
         class="t-video-item"
-        onclick="playVideo(this)"
+        onclick="playVideo(this, event)"
       >
         <video preload="metadata" playsinline>
           <source src="t9.mp4" type="video/mp4" />
@@ -2061,7 +2062,7 @@
         onclick="openLightbox(this)"
       >
         <img
-          src="t1.webp"
+          src="/t1.webp"
           alt="Client result"
           loading="lazy"
         />
@@ -2072,7 +2073,7 @@
         onclick="openLightbox(this)"
       >
         <img
-          src="t2.webp"
+          src="/t2.webp"
           alt="Client result"
           loading="lazy"
         />
@@ -2083,7 +2084,7 @@
         onclick="openLightbox(this)"
       >
         <img
-          src="t3.webp"
+          src="/t3.webp"
           alt="Client result"
           loading="lazy"
         />
@@ -2094,7 +2095,7 @@
         onclick="openLightbox(this)"
       >
         <img
-          src="t4.webp"
+          src="/t4.webp"
           alt="Client result"
           loading="lazy"
         />
@@ -2105,7 +2106,7 @@
         onclick="openLightbox(this)"
       >
         <img
-          src="t5.webp"
+          src="/t5.webp"
           alt="Client result"
           loading="lazy"
         />
@@ -2116,7 +2117,7 @@
         onclick="openLightbox(this)"
       >
         <img
-          src="t6.webp"
+          src="/t6.webp"
           alt="Client result"
           loading="lazy"
         />
@@ -2727,7 +2728,7 @@
 
     <button
       class="lightbox-close"
-      onclick="closeLightbox()"
+      onclick="event.stopPropagation(); closeLightbox()"
       aria-label="Close image"
     >
       ×
@@ -2737,6 +2738,7 @@
       id="lightbox-img"
       src=""
       alt="Testimonial"
+      onclick="event.stopPropagation()"
     />
 
   </div>
@@ -3158,15 +3160,15 @@
 
       <div class="footer-links">
 
-        <a href="privacy-policy">
+        <a href="/privacy-policy/">
           Privacy Policy
         </a>
 
-        <a href="terms-and-conditions">
+        <a href="/terms-and-conditions/">
           Terms &amp; Conditions
         </a>
 
-        <a href="earning-disclaimer">
+        <a href="/earning-disclaimer/">
           Earnings Disclaimer
         </a>
 
@@ -3476,7 +3478,14 @@
 
   <script>
 
-    function playVideo(card) {
+    function playVideo(card, e) {
+
+      const video =
+        card.querySelector("video");
+
+      if (!video || (e && e.target === video && video.hasAttribute("controls"))) {
+        return;
+      }
 
       const allVideos =
         document.querySelectorAll(
@@ -3500,17 +3509,16 @@
 
       });
 
-      const video =
-        card.querySelector("video");
-
       if (video.paused) {
-
-        video.play();
 
         video.setAttribute(
           "controls",
           true
         );
+
+        video.play().catch(err => {
+          console.error("Video playback failed:", err);
+        });
 
         card.classList.add(
           "playing"
@@ -3527,6 +3535,37 @@
       }
 
     }
+
+    document
+      .querySelectorAll(".t-video-item")
+      .forEach(item => {
+
+        const video = item.querySelector("video");
+        if (!video) return;
+
+        video.addEventListener("play", () => {
+          document
+            .querySelectorAll(".t-video-item")
+            .forEach(other => {
+              if (other !== item) {
+                const v = other.querySelector("video");
+                if (v) v.pause();
+                other.classList.remove("playing");
+              }
+            });
+          video.setAttribute("controls", true);
+          item.classList.add("playing");
+        });
+
+        video.addEventListener("pause", () => {
+          item.classList.remove("playing");
+        });
+
+        video.addEventListener("ended", () => {
+          item.classList.remove("playing");
+        });
+
+      });
 
   </script>
 

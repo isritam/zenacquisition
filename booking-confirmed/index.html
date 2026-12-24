@@ -7,6 +7,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
 
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -590,6 +595,7 @@
     }
 
     .t-shot {
+      aspect-ratio: 4 / 3;
       border: 1px solid var(--grey-2);
       overflow: hidden;
       background: var(--grey-1);
@@ -605,7 +611,7 @@
     .t-shot img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
     }
 
@@ -837,30 +843,30 @@
     </div>
 
     <div class="t-videos reveal" style="transition-delay:.1s">
-      <div class="t-video-item" onclick="playVideo(this)">
-        <video preload="metadata" playsinline><source src="t7.mp4" type="video/mp4"></video>
+      <div class="t-video-item" onclick="playVideo(this, event)">
+        <video preload="metadata" playsinline><source src="/academy/t7.mp4" type="video/mp4"></video>
         <div class="video-overlay"><div class="play-btn"></div></div>
       </div>
-      <div class="t-video-item" onclick="playVideo(this)">
-        <video preload="metadata" playsinline><source src="t8.mp4" type="video/mp4"></video>
+      <div class="t-video-item" onclick="playVideo(this, event)">
+        <video preload="metadata" playsinline><source src="/academy/t8.mp4" type="video/mp4"></video>
         <div class="video-overlay"><div class="play-btn"></div></div>
       </div>
-      <div class="t-video-item" onclick="playVideo(this)">
-        <video preload="metadata" playsinline><source src="t9.mp4" type="video/mp4"></video>
+      <div class="t-video-item" onclick="playVideo(this, event)">
+        <video preload="metadata" playsinline><source src="/academy/t9.mp4" type="video/mp4"></video>
         <div class="video-overlay"><div class="play-btn"></div></div>
       </div>
     </div>
 
     <div class="t-screenshots reveal" style="transition-delay:.2s">
-      <div class="t-shot" onclick="openLightbox(this)"><img src="t1.webp" alt="Client result" loading="lazy" /></div>
-      <div class="t-shot" onclick="openLightbox(this)"><img src="t2.webp" alt="Client result" loading="lazy" /></div>
-      <div class="t-shot" onclick="openLightbox(this)"><img src="t3.webp" alt="Client result" loading="lazy" /></div>
-      <div class="t-shot" onclick="openLightbox(this)"><img src="t4.webp" alt="Client result" loading="lazy" /></div>
-      <div class="t-shot" onclick="openLightbox(this)"><img src="t5.webp" alt="Client result" loading="lazy" /></div>
-      <div class="t-shot" onclick="openLightbox(this)"><img src="t6.webp" alt="Client result" loading="lazy" /></div>
+      <div class="t-shot" onclick="openLightbox(this)"><img src="/t1.webp" alt="Client result" loading="lazy" /></div>
+      <div class="t-shot" onclick="openLightbox(this)"><img src="/t2.webp" alt="Client result" loading="lazy" /></div>
+      <div class="t-shot" onclick="openLightbox(this)"><img src="/t3.webp" alt="Client result" loading="lazy" /></div>
+      <div class="t-shot" onclick="openLightbox(this)"><img src="/t4.webp" alt="Client result" loading="lazy" /></div>
+      <div class="t-shot" onclick="openLightbox(this)"><img src="/t5.webp" alt="Client result" loading="lazy" /></div>
+      <div class="t-shot" onclick="openLightbox(this)"><img src="/t6.webp" alt="Client result" loading="lazy" /></div>
     </div>
 
-    <div style="text-align:center;margin-top:52px" class="reveal" style="transition-delay:.28s">
+    <div style="text-align:center;margin-top:52px;transition-delay:.28s" class="reveal">
       <a href="https://www.youtube.com/@theritamsamanta" target="_blank" rel="noopener" class="btn-scroll">
         Watch More on YouTube ↗
       </a>
@@ -871,8 +877,8 @@
   </section>
 
   <div class="lightbox" id="lightbox" onclick="closeLightbox()">
-    <button class="lightbox-close" onclick="closeLightbox()">×</button>
-    <img id="lightbox-img" src="" alt="Testimonial" />
+    <button class="lightbox-close" onclick="event.stopPropagation(); closeLightbox()" aria-label="Close image">×</button>
+    <img id="lightbox-img" src="" alt="Testimonial" onclick="event.stopPropagation()" />
   </div>
 
   <section id="faq">
@@ -923,9 +929,9 @@
     <div class="footer-inner">
       <div class="footer-brand">Zen Acquisition™</div>
       <div class="footer-links">
-        <a href="privacy-policy">Privacy Policy</a>
-        <a href="terms-and-conditions">Terms &amp; Conditions</a>
-        <a href="earning-disclaimer">Earnings Disclaimer</a>
+        <a href="/privacy-policy/">Privacy Policy</a>
+        <a href="/terms-and-conditions/">Terms &amp; Conditions</a>
+        <a href="/earning-disclaimer/">Earnings Disclaimer</a>
         <a href="https://cal.com/zenacquisition/strategy" target="_blank" rel="noopener">Book a Call</a>
       </div>
     </div>
@@ -962,7 +968,9 @@
   </script>
 
   <script>
-    function playVideo(card) {
+    function playVideo(card, e) {
+      const video = card.querySelector('video');
+      if (!video || (e && e.target === video && video.hasAttribute('controls'))) return;
       const allVideos = document.querySelectorAll('.t-video-item');
       allVideos.forEach(item => {
         if (item !== card) {
@@ -971,16 +979,33 @@
           item.classList.remove('playing');
         }
       });
-      const video = card.querySelector('video');
       if (video.paused) {
-        video.play();
         video.setAttribute('controls', true);
+        video.play().catch(err => console.error('Video playback failed:', err));
         card.classList.add('playing');
       } else {
         video.pause();
         card.classList.remove('playing');
       }
     }
+
+    document.querySelectorAll('.t-video-item').forEach(item => {
+      const video = item.querySelector('video');
+      if (!video) return;
+      video.addEventListener('play', () => {
+        document.querySelectorAll('.t-video-item').forEach(other => {
+          if (other !== item) {
+            const v = other.querySelector('video');
+            if (v) v.pause();
+            other.classList.remove('playing');
+          }
+        });
+        video.setAttribute('controls', true);
+        item.classList.add('playing');
+      });
+      video.addEventListener('pause', () => item.classList.remove('playing'));
+      video.addEventListener('ended', () => item.classList.remove('playing'));
+    });
   </script>
 </body>
 </html>
